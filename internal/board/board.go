@@ -54,7 +54,7 @@ type Board struct {
 
 // New builds a board around a loaded ROM set.
 func New(r *assets.ROMs) *Board {
-	b := &Board{ROM: r, DSW0: 0x88, DSW1: 0x02}
+	b := &Board{ROM: r, DSW0: DefaultDSW0, DSW1: DefaultDSW1}
 	b.Math = mathbox.New(r.Math[:])
 	b.AVG = avg.New(r.AVGProm[:], b.avgRead)
 	b.CPU = &m6809.CPU{Bus: b}

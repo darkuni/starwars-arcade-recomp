@@ -27,6 +27,8 @@ type Settings struct {
 	MouseSpeed int  `json:"mouse_speed"` // mouse yoke sensitivity, 20..300
 	InvertY    bool `json:"invert_y"`
 	Fullscreen bool `json:"fullscreen"`
+	DSW0       *int `json:"dsw0,omitempty"` // DIP switch banks (see the DIP SWITCHES screen)
+	DSW1       *int `json:"dsw1,omitempty"`
 }
 
 func defaultSettings() Settings {
@@ -162,10 +164,13 @@ func (g *game) buildMenu() {
 		{name: "MOUSE SPEED", kind: kLevel, val: &s.MouseSpeed, min: 20, max: 300},
 		{name: "INVERT Y", kind: kToggle, on: &s.InvertY},
 		{name: "FULL SCREEN", kind: kToggle, on: &s.Fullscreen},
+		{name: "DIP SWITCHES", kind: kAction, act: func(g *game) { g.openDips() }},
 		{name: "RESET TO DEFAULTS", kind: kAction, act: func(g *game) {
 			inv, fs, ms := g.set.InvertY, g.set.Fullscreen, g.set.MouseSpeed
+			d0, d1 := g.set.DSW0, g.set.DSW1
 			g.set = defaultSettings()
 			g.set.InvertY, g.set.Fullscreen, g.set.MouseSpeed = inv, fs, ms
+			g.set.DSW0, g.set.DSW1 = d0, d1 // the DIP screen has its own DEFAULTS
 		}},
 		{name: "QUIT", kind: kAction, act: func(g *game) { g.quit = true }},
 	}
@@ -174,6 +179,7 @@ func (g *game) buildMenu() {
 // cycleLook steps VECTOR MONITOR -> CLEAN LINES -> VECTOR MONITOR.
 func (g *game) cycleLook() {
 	keep := g.set
+	defer func() { g.set.DSW0, g.set.DSW1 = keep.DSW0, keep.DSW1 }()
 	if g.set.look() == "VECTOR MONITOR" {
 		g.set = cleanSettings(defaultSettings())
 	} else {

@@ -79,6 +79,17 @@ selects, Esc / B closes. The menu is drawn by the vector renderer in a built-in 
 
 Saved to `settings.json` in the user config folder (`%AppData%\starwars` on Windows, `~/.config/starwars` on Linux).
 
+## DIP switches
+
+**DIP SWITCHES** in the settings menu (Esc) opens the board's switch banks, drawn as they sit on the PCB: click any
+switch to flip it, or click a setting to step through its values (each one lists the switches it uses; the settings
+come from MAME's `starwars` driver). Press **RESET** after a change so the game starts up with the new switches;
+**DEFAULTS** puts the factory settings back. Esc goes back to the menu. Keyboard: arrows move, Enter changes.
+Gamepad: D-pad moves, A changes, B goes back. The switches are saved with your settings.
+
+The board used to start with the first bank at 88 (no bonus shield); it now uses MAME's factory value, 98 (one bonus
+shield). Set BONUS SHIELDS to 0 on the DIP screen for the old behaviour.
+
 ## Status
 
 - Main board runs: 6809, mathbox (matrix processor, divider, real 23-bit LFSR PRNG), AVG, NVRAM, inputs.

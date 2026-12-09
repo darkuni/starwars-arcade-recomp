@@ -8,13 +8,16 @@ package cabinet
 import (
 	"errors"
 	"fmt"
+	"github.com/darkuni/starwars-arcade-recomp/internal/achieve"
+	"github.com/hajimehoshi/ebiten/v2/audio"
+	"image"
 	"math"
 	"os"
 	"path/filepath"
 	"strings"
 
 	"github.com/hajimehoshi/ebiten/v2"
-	"github.com/hajimehoshi/ebiten/v2/audio"
+
 	"github.com/hajimehoshi/ebiten/v2/ebitenutil"
 	"github.com/hajimehoshi/ebiten/v2/inpututil"
 
@@ -66,6 +69,11 @@ type Cabinet struct {
 	// screen; ownFS is the standalone program's own full-screen choice
 	embedded bool
 	ownFS    bool
+
+	ach    *achieve.Engine
+	run    achRun // this game's achievement progress
+	achImg *image.RGBA
+	achEb  *ebiten.Image
 }
 
 // Name is the game's title; ROMZip the MAME set it needs.
@@ -139,6 +147,7 @@ func New(opt Options) (*Cabinet, error) {
 	}
 	g.buildMenu()
 	g.audio = newAudio(opt.Audio)
+	g.ach = achieve.New(achievementGame, achievementList, audio.CurrentContext())
 	g.applySettings()
 	return g, nil
 }
@@ -327,6 +336,7 @@ func (g *Cabinet) Update() error {
 	in.Service = k(ebiten.Key9)
 
 	g.b.RunCycles(board.CPUHz / tps)
+	g.updateAchievements()
 	g.samples = g.b.Snd.TakeSamples(g.samples[:0])
 	g.audio.push(g.samples)
 
@@ -390,6 +400,7 @@ func (g *Cabinet) Draw(screen *ebiten.Image) {
 		g.gpu.Draw(screen, float64(x), float64(y), gw, gh, g.frame, true)
 		g.gpu.P = p
 	}
+	g.drawAchievements(screen, x, y, gw, gh)
 	if g.showFPS {
 		ebitenutil.DebugPrintAt(screen, fmt.Sprintf("FPS %.0f  TPS %.0f  strokes %d", ebiten.ActualFPS(), ebiten.ActualTPS(), len(g.strokes)), x+10, y+gh-20)
 	}

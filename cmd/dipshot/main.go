@@ -9,9 +9,9 @@ import (
 	"image/png"
 	"os"
 
-	"starwars/internal/assets"
-	"starwars/internal/board"
-	"starwars/internal/dipui"
+	"github.com/darkuni/starwars-arcade-recomp/internal/assets"
+	"github.com/darkuni/starwars-arcade-recomp/internal/board"
+	"github.com/darkuni/starwars-arcade-recomp/internal/dipui"
 )
 
 func main() {

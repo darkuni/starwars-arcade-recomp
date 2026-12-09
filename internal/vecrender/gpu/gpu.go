@@ -6,7 +6,7 @@ import (
 
 	"github.com/hajimehoshi/ebiten/v2"
 
-	"starwars/internal/vecrender"
+	"github.com/darkuni/starwars-arcade-recomp/internal/vecrender"
 )
 
 // GPU is the real-time renderer. Same model as Soft: Gaussian beam strokes

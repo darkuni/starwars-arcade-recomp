@@ -12,10 +12,10 @@ import (
 	"sort"
 	"strconv"
 
-	"starwars/internal/assets"
-	"starwars/internal/avg"
-	"starwars/internal/board"
-	"starwars/internal/vecrender"
+	"github.com/darkuni/starwars-arcade-recomp/internal/assets"
+	"github.com/darkuni/starwars-arcade-recomp/internal/avg"
+	"github.com/darkuni/starwars-arcade-recomp/internal/board"
+	"github.com/darkuni/starwars-arcade-recomp/internal/vecrender"
 )
 
 func main() {

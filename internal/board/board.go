@@ -3,11 +3,11 @@
 package board
 
 import (
-	"starwars/internal/assets"
-	"starwars/internal/avg"
-	"starwars/internal/m6809"
-	"starwars/internal/mathbox"
-	"starwars/internal/sound"
+	"github.com/darkuni/starwars-arcade-recomp/internal/assets"
+	"github.com/darkuni/starwars-arcade-recomp/internal/avg"
+	"github.com/darkuni/starwars-arcade-recomp/internal/m6809"
+	"github.com/darkuni/starwars-arcade-recomp/internal/mathbox"
+	"github.com/darkuni/starwars-arcade-recomp/internal/sound"
 )
 
 // Timing, in main CPU cycles (1.512 MHz).

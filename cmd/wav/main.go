@@ -11,10 +11,10 @@ import (
 	"os"
 	"strconv"
 
-	"starwars/internal/assets"
-	"starwars/internal/board"
-	"starwars/internal/m6809"
-	"starwars/internal/sound"
+	"github.com/darkuni/starwars-arcade-recomp/internal/assets"
+	"github.com/darkuni/starwars-arcade-recomp/internal/board"
+	"github.com/darkuni/starwars-arcade-recomp/internal/m6809"
+	"github.com/darkuni/starwars-arcade-recomp/internal/sound"
 )
 
 func main() {

@@ -1,4 +1,4 @@
-package main
+package cabinet
 
 import (
 	"encoding/json"
@@ -9,8 +9,8 @@ import (
 	"github.com/hajimehoshi/ebiten/v2"
 	"github.com/hajimehoshi/ebiten/v2/inpututil"
 
-	"starwars/internal/vecrender"
-	"starwars/internal/vecrender/gpu"
+	"github.com/darkuni/starwars-arcade-recomp/internal/vecrender"
+	"github.com/darkuni/starwars-arcade-recomp/internal/vecrender/gpu"
 )
 
 // Settings are the user-adjustable options, saved as settings.json in the
@@ -138,7 +138,7 @@ type item struct {
 	min  int   // kLevel
 	max  int   // kLevel
 	on   *bool // kToggle
-	act  func(g *game)
+	act  func(g *Cabinet)
 }
 
 type menu struct {
@@ -148,11 +148,11 @@ type menu struct {
 	rep   int // key repeat counter
 }
 
-func (g *game) buildMenu() {
+func (g *Cabinet) buildMenu() {
 	s := &g.set
 	g.menu.items = []item{
-		{name: "RESUME", kind: kAction, act: func(g *game) { g.menu.open = false }},
-		{name: "LOOK", kind: kAction, act: func(g *game) { g.cycleLook() }},
+		{name: "RESUME", kind: kAction, act: func(g *Cabinet) { g.menu.open = false }},
+		{name: "LOOK", kind: kAction, act: func(g *Cabinet) { g.cycleLook() }},
 		{name: "BRIGHTNESS", kind: kLevel, val: &s.Brightness, min: 10, max: 200},
 		{name: "GLOW", kind: kLevel, val: &s.Glow, min: 0, max: 200},
 		{name: "PHOSPHOR TRAILS", kind: kLevel, val: &s.Trails, min: 0, max: 300},
@@ -164,20 +164,26 @@ func (g *game) buildMenu() {
 		{name: "MOUSE SPEED", kind: kLevel, val: &s.MouseSpeed, min: 20, max: 300},
 		{name: "INVERT Y", kind: kToggle, on: &s.InvertY},
 		{name: "FULL SCREEN", kind: kToggle, on: &s.Fullscreen},
-		{name: "DIP SWITCHES", kind: kAction, act: func(g *game) { g.openDips() }},
-		{name: "RESET TO DEFAULTS", kind: kAction, act: func(g *game) {
+		{name: "DIP SWITCHES", kind: kAction, act: func(g *Cabinet) { g.openDips() }},
+		{name: "RESET TO DEFAULTS", kind: kAction, act: func(g *Cabinet) {
 			inv, fs, ms := g.set.InvertY, g.set.Fullscreen, g.set.MouseSpeed
 			d0, d1 := g.set.DSW0, g.set.DSW1
 			g.set = defaultSettings()
 			g.set.InvertY, g.set.Fullscreen, g.set.MouseSpeed = inv, fs, ms
 			g.set.DSW0, g.set.DSW1 = d0, d1 // the DIP screen has its own DEFAULTS
 		}},
-		{name: "QUIT", kind: kAction, act: func(g *game) { g.quit = true }},
+		{name: "QUIT", kind: kAction, act: func(g *Cabinet) { g.quit = true }},
+	}
+	if g.embedded {
+		// inside Arcade++: end the game (back to the title screen) or leave
+		g.menu.items = append(g.menu.items[:len(g.menu.items)-1],
+			item{name: "END GAME", kind: kAction, act: func(g *Cabinet) { g.endGame() }},
+			item{name: "EXIT TO ARCADE++", kind: kAction, act: func(g *Cabinet) { g.quit = true }})
 	}
 }
 
 // cycleLook steps VECTOR MONITOR -> CLEAN LINES -> VECTOR MONITOR.
-func (g *game) cycleLook() {
+func (g *Cabinet) cycleLook() {
 	keep := g.set
 	defer func() { g.set.DSW0, g.set.DSW1 = keep.DSW0, keep.DSW1 }()
 	if g.set.look() == "VECTOR MONITOR" {
@@ -190,7 +196,7 @@ func (g *game) cycleLook() {
 }
 
 // applySettings pushes settings into the renderer and window, and saves.
-func (g *game) applySettings() {
+func (g *Cabinet) applySettings() {
 	g.set.clamp()
 	g.gpu.P = g.set.Params()
 	if g.audio != nil {
@@ -203,11 +209,19 @@ func (g *game) applySettings() {
 	if ebiten.IsFullscreen() != g.set.Fullscreen {
 		ebiten.SetFullscreen(g.set.Fullscreen)
 	}
+	if g.embedded {
+		// full screen belongs to the host: don't change the standalone choice
+		fs := g.set.Fullscreen
+		g.set.Fullscreen = g.ownFS
+		g.set.save()
+		g.set.Fullscreen = fs
+		return
+	}
 	g.set.save()
 }
 
 // menuInput handles the menu while it is open. Returns true if settings changed.
-func (g *game) menuInput(ps padState) {
+func (g *Cabinet) menuInput(ps padState) {
 	m := &g.menu
 	k := inpututil.IsKeyJustPressed
 	up := k(ebiten.KeyUp) || k(ebiten.KeyW) || ps.upEdge
@@ -282,7 +296,7 @@ func (g *game) menuInput(ps padState) {
 }
 
 // menuStrokes draws the menu (in tube pixels gw x gh).
-func (g *game) menuStrokes(out []gpu.Stroke, gw, gh float32) []gpu.Stroke {
+func (g *Cabinet) menuStrokes(out []gpu.Stroke, gw, gh float32) []gpu.Stroke {
 	h := gh / 38 // glyph height
 	lineH := h * 1.75
 	title := "SETTINGS"

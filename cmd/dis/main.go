@@ -10,8 +10,8 @@ import (
 	"os"
 	"strconv"
 
-	"starwars/internal/assets"
-	"starwars/internal/m6809"
+	"github.com/darkuni/starwars-arcade-recomp/internal/assets"
+	"github.com/darkuni/starwars-arcade-recomp/internal/m6809"
 )
 
 func main() {

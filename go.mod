@@ -1,4 +1,4 @@
-module starwars
+module github.com/darkuni/starwars-arcade-recomp
 
 go 1.24
 

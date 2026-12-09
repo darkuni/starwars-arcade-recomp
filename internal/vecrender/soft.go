@@ -9,7 +9,7 @@ import (
 	"image"
 	"math"
 
-	"starwars/internal/avg"
+	"github.com/darkuni/starwars-arcade-recomp/internal/avg"
 )
 
 // Params are the look controls. Defaults() is the shipped look.

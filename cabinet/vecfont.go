@@ -1,10 +1,10 @@
-package main
+package cabinet
 
 import (
 	"strconv"
 	"strings"
 
-	"starwars/internal/vecrender/gpu"
+	"github.com/darkuni/starwars-arcade-recomp/internal/vecrender/gpu"
 )
 
 // A small stroke font on a 4 x 6 grid (y down), so the menu is drawn by the

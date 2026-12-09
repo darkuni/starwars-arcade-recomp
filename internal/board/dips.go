@@ -1,6 +1,6 @@
 package board
 
-import "starwars/internal/dipui"
+import "github.com/darkuni/starwars-arcade-recomp/internal/dipui"
 
 // Factory DIP settings (MAME starwars driver): 6 starting shields, hard,
 // 1 bonus shield, demo sounds on, freeze off; 1 coin 1 credit, coin

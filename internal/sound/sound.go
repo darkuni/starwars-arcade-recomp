@@ -6,10 +6,10 @@
 package sound
 
 import (
-	"starwars/internal/m6809"
-	"starwars/internal/pokey"
-	"starwars/internal/riot"
-	"starwars/internal/tms5220"
+	"github.com/darkuni/starwars-arcade-recomp/internal/m6809"
+	"github.com/darkuni/starwars-arcade-recomp/internal/pokey"
+	"github.com/darkuni/starwars-arcade-recomp/internal/riot"
+	"github.com/darkuni/starwars-arcade-recomp/internal/tms5220"
 )
 
 // Clock is the sound CPU (and POKEY) clock.

@@ -1,4 +1,4 @@
-package main
+package cabinet
 
 import (
 	"encoding/binary"
@@ -9,7 +9,7 @@ import (
 
 	"github.com/hajimehoshi/ebiten/v2/audio"
 
-	"starwars/internal/sound"
+	"github.com/darkuni/starwars-arcade-recomp/internal/sound"
 )
 
 // audioOut streams the sound board's mono output to Ebitengine as float32
@@ -35,12 +35,19 @@ const (
 	audioSilence  = sound.SampleRate / 200 // 5 ms of silence per read while priming
 )
 
-func newAudio() *audioOut {
+// newAudio plays through ctx (nil: a new context at sound.SampleRate). The
+// sound board renders at sound.SampleRate; another rate plays silent.
+func newAudio(ctx *audio.Context) *audioOut {
 	a := &audioOut{vol: 1}
 	if os.Getenv("STARWARS_NOAUDIO") != "" {
 		return a // silent (no audio device needed)
 	}
-	ctx := audio.NewContext(sound.SampleRate)
+	if ctx == nil {
+		ctx = audio.NewContext(sound.SampleRate)
+	}
+	if ctx.SampleRate() != sound.SampleRate {
+		return a
+	}
 	p, err := ctx.NewPlayerF32(a)
 	if err != nil {
 		return a
@@ -118,4 +125,13 @@ func (a *audioOut) clear() {
 	a.buf = a.buf[:0]
 	a.primed = false
 	a.mu.Unlock()
+}
+
+// close stops the player.
+func (a *audioOut) close() {
+	if a.player != nil {
+		a.player.Pause()
+		_ = a.player.Close()
+		a.player = nil
+	}
 }

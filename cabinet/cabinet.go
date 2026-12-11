@@ -337,6 +337,10 @@ func (g *Cabinet) Update() error {
 
 	g.b.RunCycles(board.CPUHz / tps)
 	g.updateAchievements()
+	// keep the high scores (battery RAM) safe even if the window is just closed
+	if g.ticks%600 == 0 && g.b.NVDirty {
+		g.saveNV()
+	}
 	g.samples = g.b.Snd.TakeSamples(g.samples[:0])
 	g.audio.push(g.samples)
 
